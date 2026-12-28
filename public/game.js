@@ -1,8 +1,15 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $ = id => document.getElementById(id);
+const statusEl = document.querySelector('#menuScreen .sub');
+function setModelStatus(msg) { if (statusEl) statusEl.textContent = msg; }
+
+if (location.protocol === 'file:') {
+  setModelStatus('⚠️ সরাসরি ফাইল খুলবেন না! টার্মিনালে node server.js চালিয়ে http://localhost:10000 খুলুন');
+}
 
 const viewport = $('viewport');
 const scene = new THREE.Scene();
@@ -39,13 +46,8 @@ scene.add(sun);
   grad.addColorStop(0.75, '#fed7aa'); grad.addColorStop(1, '#fdba74');
   g.fillStyle = grad; g.fillRect(0, 0, 512, 512);
   g.fillStyle = 'rgba(255,255,255,0.28)';
-  for (let i = 0; i < 24; i++) {
-    g.beginPath(); g.ellipse((i * 89) % 512, 160 + (i * 37) % 140, 55, 16, 0, 0, Math.PI * 2); g.fill();
-  }
-  scene.add(new THREE.Mesh(
-    new THREE.SphereGeometry(140, 24, 16),
-    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), side: THREE.BackSide, fog: false })
-  ));
+  for (let i = 0; i < 24; i++) { g.beginPath(); g.ellipse((i * 89) % 512, 160 + (i * 37) % 140, 55, 16, 0, 0, Math.PI * 2); g.fill(); }
+  scene.add(new THREE.Mesh(new THREE.SphereGeometry(140, 24, 16), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), side: THREE.BackSide, fog: false })));
 })();
 
 function makeBrickTex(baseHex, hasWindows) {
@@ -67,8 +69,7 @@ function makeBrickTex(baseHex, hasWindows) {
       }
     }
   }
-  const t = new THREE.CanvasTexture(cv);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
 
 function makeCrateTex() {
@@ -77,8 +78,6 @@ function makeCrateTex() {
   g.fillStyle = '#92400e'; g.fillRect(0, 0, 128, 128);
   g.strokeStyle = '#451a03'; g.lineWidth = 8; g.strokeRect(4, 4, 120, 120);
   g.beginPath(); g.moveTo(6, 6); g.lineTo(122, 122); g.moveTo(122, 6); g.lineTo(6, 122); g.stroke();
-  g.lineWidth = 2;
-  for (let y = 24; y < 128; y += 24) { g.beginPath(); g.moveTo(0, y); g.lineTo(128, y); g.stroke(); }
   return new THREE.CanvasTexture(cv);
 }
 
@@ -86,14 +85,10 @@ function makeAsphaltTex() {
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 512;
   const g = cv.getContext('2d');
   g.fillStyle = '#272a30'; g.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 1800; i++) {
-    g.fillStyle = i % 2 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.12)';
-    g.fillRect((i * 73) % 512, (i * 197) % 512, 2, 2);
-  }
+  for (let i = 0; i < 1600; i++) { g.fillStyle = i % 2 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.12)'; g.fillRect((i * 73) % 512, (i * 197) % 512, 2, 2); }
   g.fillStyle = '#e2e8f0';
   for (let i = 0; i < 512; i += 64) { g.fillRect(252, i, 6, 36); g.fillRect(i, 252, 36, 6); }
-  const t = new THREE.CanvasTexture(cv);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 4); return t;
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 4); return t;
 }
 
 function makeSignTex(text) {
@@ -101,13 +96,16 @@ function makeSignTex(text) {
   const g = cv.getContext('2d');
   g.fillStyle = '#0f172a'; g.fillRect(0, 0, 256, 64);
   g.strokeStyle = '#facc15'; g.lineWidth = 4; g.strokeRect(3, 3, 250, 58);
-  g.fillStyle = '#facc15'; g.font = 'bold 26px system-ui'; g.textAlign = 'center';
-  g.fillText(text, 128, 42);
+  g.fillStyle = '#facc15'; g.font = 'bold 26px system-ui'; g.textAlign = 'center'; g.fillText(text, 128, 42);
   return new THREE.CanvasTexture(cv);
 }
 
-/* ---------- .GLB ও .GLTF অটো-লোডার ---------- */
+/* ---------- GLTF + DRACO লোডার ---------- */
 const loader = new GLTFLoader();
+const draco = new DRACOLoader();
+draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/');
+loader.setDRACOLoader(draco);
+
 const loadedAssets = { soldier: null, guns: {} };
 
 function normalizeModel(root, targetH, centerXZ) {
@@ -125,19 +123,27 @@ function normalizeModel(root, targetH, centerXZ) {
 
 function loadWithFallback(urls, onOk) {
   if (!urls.length) return;
-  loader.load(urls[0], onOk, undefined, () => loadWithFallback(urls.slice(1), onOk));
+  loader.load(urls[0], gltf => onOk(gltf, urls[0]), undefined, () => loadWithFallback(urls.slice(1), onOk));
 }
 
-loadWithFallback(['./assets/models/soldier.glb', './assets/models/soldier/scene.gltf'], gltf => {
+setModelStatus('3D Soldier Model লোড হচ্ছে...');
+loadWithFallback([
+  './assets/models/soldier.glb',
+  './assets/models/soldier/scene.gltf',
+  'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/models/gltf/Soldier.glb'
+], (gltf, url) => {
   loadedAssets.soldier = gltf;
-  console.log('Loaded 3D Soldier!');
+  const isLocal = url.startsWith('./');
+  setModelStatus(isLocal ? '✅ লোকাল 3D Soldier.glb ও শহর রেডি!' : '✅ 3D Soldier মডেল রেডি! (নিজের মডেল রাখতে assets/models/soldier.glb দিন)');
+  // আগে থেকে স্পন হওয়া বট বা প্লেয়ার থাকলে রিফ্রেশ করা
+  for (const bot of bots) { scene.remove(bot.mesh.group); bot.mesh = createAvatarMesh(bot.name, bot.team); }
+  for (const rp of remotePlayers.values()) { scene.remove(rp.mesh.group); rp.mesh = createAvatarMesh(rp.name, rp.team); }
 });
 
 ['pistol', 'smg', 'ak47', 'sniper'].forEach(name => {
   loadWithFallback(['./assets/models/' + name + '.glb', './assets/models/' + name + '/scene.gltf'], gltf => {
     loadedAssets.guns[name.toUpperCase()] = gltf.scene;
     if (myState && myState.wep === name.toUpperCase()) buildGunModel(myState.wep);
-    console.log('Loaded 3D ' + name + '!');
   });
 });
 
@@ -161,50 +167,35 @@ function buildGunModel(wepId) {
     if (wepId === 'PISTOL') {
       const slide = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.055, 0.22), metal);
       const grip = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.12, 0.06), dark);
-      grip.position.set(0, -0.06, 0.06); grip.rotation.x = 0.25;
-      gunGroup.add(slide, grip);
+      grip.position.set(0, -0.06, 0.06); grip.rotation.x = 0.25; gunGroup.add(slide, grip);
     } else if (wepId === 'SMG') {
       const body = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 0.36), metal);
-      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.18, 10), dark);
-      barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.01, -0.24);
-      const mag = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.15, 0.045), dark);
-      mag.position.set(0, -0.1, -0.04); mag.rotation.x = -0.2;
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.18, 10), dark); barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.01, -0.24);
+      const mag = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.15, 0.045), dark); mag.position.set(0, -0.1, -0.04); mag.rotation.x = -0.2;
       gunGroup.add(body, barrel, mag);
     } else if (wepId === 'AK47') {
       const body = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 0.44), metal);
-      const stock = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.08, 0.22), wood);
-      stock.position.set(0, -0.02, 0.3);
-      const hand = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.06, 0.18), wood);
-      hand.position.set(0, -0.01, -0.18);
-      const mag = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.17, 0.055), dark);
-      mag.position.set(0, -0.11, -0.05); mag.rotation.x = -0.32;
-      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.3, 10), dark);
-      barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.015, -0.38);
+      const stock = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.08, 0.22), wood); stock.position.set(0, -0.02, 0.3);
+      const hand = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.06, 0.18), wood); hand.position.set(0, -0.01, -0.18);
+      const mag = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.17, 0.055), dark); mag.position.set(0, -0.11, -0.05); mag.rotation.x = -0.32;
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.3, 10), dark); barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.015, -0.38);
       gunGroup.add(body, stock, hand, mag, barrel);
     } else if (wepId === 'SNIPER') {
       const body = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 0.6), new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.5 }));
-      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.015, 0.48, 12), dark);
-      barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.02, -0.5);
-      const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.24, 12), metal);
-      scope.rotation.x = Math.PI / 2; scope.position.set(0, 0.075, -0.04);
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.015, 0.48, 12), dark); barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.02, -0.5);
+      const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.24, 12), metal); scope.rotation.x = Math.PI / 2; scope.position.set(0, 0.075, -0.04);
       gunGroup.add(body, barrel, scope);
     }
   }
-
   muzzleMesh = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 6), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-  muzzleMesh.position.set(0, 0.02, wepId === 'SNIPER' ? -0.75 : -0.48);
-  muzzleMesh.visible = false;
+  muzzleMesh.position.set(0, 0.02, wepId === 'SNIPER' ? -0.75 : -0.48); muzzleMesh.visible = false;
   gunGroup.add(muzzleMesh);
   gunGroup.position.set(0.24, -0.22, -0.42);
 }
 
-/* ---------- 3D শহর ও দালান ---------- */
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(MAP_3D.size, MAP_3D.size),
-  new THREE.MeshStandardMaterial({ map: makeAsphaltTex(), roughness: 0.85 })
-);
-ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
-scene.add(ground);
+/* ---------- 3D শহর ---------- */
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(MAP_3D.size, MAP_3D.size), new THREE.MeshStandardMaterial({ map: makeAsphaltTex(), roughness: 0.85 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
 for (const [sx, sz, sw, sd] of [[-22, -22, 26, 26], [22, 22, 26, 26], [-22, 22, 24, 24], [22, -22, 24, 24]]) {
   const swalk = new THREE.Mesh(new THREE.BoxGeometry(sw, 0.08, sd), new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 }));
@@ -216,13 +207,9 @@ for (const b of MAP_3D.boxes) {
   const isBuilding = b.h >= 4 && b.w < 40 && b.d < 40;
   const isCrate = b.h <= 2 && b.w <= 3 && b.d <= 3;
   const colStr = '#' + b.color.toString(16).padStart(6, '0');
-  const mat = isCrate
-    ? new THREE.MeshStandardMaterial({ map: crateTex, roughness: 0.8 })
-    : new THREE.MeshStandardMaterial({ map: makeBrickTex(colStr, isBuilding), roughness: 0.82 });
-
+  const mat = isCrate ? new THREE.MeshStandardMaterial({ map: crateTex, roughness: 0.8 }) : new THREE.MeshStandardMaterial({ map: makeBrickTex(colStr, isBuilding), roughness: 0.82 });
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), mat);
-  mesh.position.set(b.x, b.y, b.z); mesh.castShadow = true; mesh.receiveShadow = true;
-  scene.add(mesh);
+  mesh.position.set(b.x, b.y, b.z); mesh.castShadow = true; mesh.receiveShadow = true; scene.add(mesh);
 
   if (isBuilding) {
     const roof = new THREE.Mesh(new THREE.BoxGeometry(b.w + 0.3, 0.25, b.d + 0.3), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 }));
@@ -238,8 +225,7 @@ for (const b of MAP_3D.boxes) {
 
 [[-33, 33], [33, -33], [-33, -32], [33, 32], [-9, 33], [9, -33]].forEach(([x, z]) => {
   const tr = new THREE.Group();
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, 2.2, 8), new THREE.MeshStandardMaterial({ color: 0x5c4033 }));
-  trunk.position.y = 1.1; trunk.castShadow = true;
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, 2.2, 8), new THREE.MeshStandardMaterial({ color: 0x5c4033 })); trunk.position.y = 1.1; trunk.castShadow = true;
   const leafMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
   const l1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.3, 1), leafMat); l1.position.y = 2.9; l1.castShadow = true;
   const l2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.95, 1), leafMat); l2.position.set(0.6, 2.5, 0.4); l2.castShadow = true;
@@ -247,10 +233,8 @@ for (const b of MAP_3D.boxes) {
 });
 
 [[-5, -20], [5, 20], [-20, 5], [20, -5]].forEach(([x, z]) => {
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 4.5, 8), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6 }));
-  pole.position.set(x, 2.25, z); pole.castShadow = true;
-  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-  bulb.position.set(x, 4.55, z); scene.add(pole, bulb);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 4.5, 8), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6 })); pole.position.set(x, 2.25, z); pole.castShadow = true;
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a })); bulb.position.set(x, 4.55, z); scene.add(pole, bulb);
 });
 
 for (const s of MAP_3D.sites) {
@@ -282,7 +266,6 @@ function createAvatarMesh(name, team) {
     const skinMat = new THREE.MeshStandardMaterial({ color: 0xe0ac69, roughness: 0.6 });
     const vestMat = new THREE.MeshStandardMaterial({ color: vestCol, roughness: 0.7 });
     const pantMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
-
     legL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.75, 8), pantMat); legL.position.set(-0.15, 0.38, 0); legL.castShadow = true;
     legR = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.75, 8), pantMat); legR.position.set(0.15, 0.38, 0); legR.castShadow = true;
     const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.23, 0.72, 10), vestMat); torso.position.set(0, 1.08, 0); torso.castShadow = true;
@@ -296,11 +279,9 @@ function createAvatarMesh(name, team) {
   const ctx = cv.getContext('2d');
   ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(16, 12, 224, 40);
   ctx.fillStyle = team === 'blue' ? '#60a5fa' : '#f87171';
-  ctx.font = 'bold 26px system-ui'; ctx.textAlign = 'center';
-  ctx.fillText(name, 128, 41);
+  ctx.font = 'bold 26px system-ui'; ctx.textAlign = 'center'; ctx.fillText(name, 128, 41);
   const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv) }));
-  spr.scale.set(1.8, 0.45, 1); spr.position.set(0, 2.25, 0);
-  g.add(spr);
+  spr.scale.set(1.8, 0.45, 1); spr.position.set(0, 2.25, 0); g.add(spr);
 
   scene.add(g);
   return { group: g, mixer, legL, legR };
@@ -327,24 +308,9 @@ let mouseDown = false, mobileFire = false, bannerTimer = null;
 
 buildGunModel('PISTOL');
 
-function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  $(id).classList.add('active');
-  if (id === 'gameScreen') setTimeout(onResize, 30);
-}
-
-function showBanner(txt) {
-  const b = $('centerBanner'); b.textContent = txt; b.style.display = 'block';
-  clearTimeout(bannerTimer); bannerTimer = setTimeout(() => { b.style.display = 'none'; }, 2800);
-}
-
-function addKF(txt) {
-  const d = document.createElement('div'); d.className = 'kf'; d.textContent = txt;
-  $('killFeed').prepend(d);
-  if ($('killFeed').children.length > 4) $('killFeed').lastChild.remove();
-  setTimeout(() => d.remove(), 4500);
-}
-
+function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); $(id).classList.add('active'); if (id === 'gameScreen') setTimeout(onResize, 30); }
+function showBanner(txt) { const b = $('centerBanner'); b.textContent = txt; b.style.display = 'block'; clearTimeout(bannerTimer); bannerTimer = setTimeout(() => { b.style.display = 'none'; }, 2800); }
+function addKF(txt) { const d = document.createElement('div'); d.className = 'kf'; d.textContent = txt; $('killFeed').prepend(d); if ($('killFeed').children.length > 4) $('killFeed').lastChild.remove(); setTimeout(() => d.remove(), 4500); }
 function headshotSound() { AudioEngine.shoot('SNIPER'); showBanner('★ HEADSHOT! ★'); }
 
 function connectWS(onOpen) {
