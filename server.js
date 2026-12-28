@@ -9,40 +9,40 @@ const HTML = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-<title>Battle Arena 8 — Militia 2D</title>
+<title>Dune Protocol — 2D Arena</title>
 <style>
   *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
   html,body{overscroll-behavior:none}
-  body{margin:0;background:radial-gradient(circle at top,#1d3a2f,#0b1116 70%);color:#e6f1ec;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh}
+  body{margin:0;background:radial-gradient(circle at top,#2b1a4a,#0d0716 70%);color:#f3e9ff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh}
   .top{width:100%;max-width:980px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
   .title{font-size:18px;letter-spacing:1px;text-shadow:0 2px 6px rgba(0,0,0,.5)}
   .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  select,input,button{background:#162229;color:#fff;border:1px solid #2e453b;padding:7px 11px;border-radius:8px;font-size:14px}
-  button.primary{background:linear-gradient(#40916c,#2d6a4f);border-color:#52b788;font-weight:700;cursor:pointer}
-  .wrap{position:relative;width:100%;max-width:980px;aspect-ratio:16/9;background:#121d22;border:2px solid #2b4238;border-radius:14px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+  select,input,button{background:#1d1430;color:#fff;border:1px solid #4a3470;padding:7px 11px;border-radius:8px;font-size:14px}
+  button.primary{background:linear-gradient(#7b5cd6,#4b2fa0);border-color:#a78bfa;font-weight:700;cursor:pointer}
+  .wrap{position:relative;width:100%;max-width:980px;aspect-ratio:16/9;background:#140d22;border:2px solid #3b2a5e;border-radius:14px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.6)}
   canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   .hud{position:absolute;top:12px;left:12px;right:12px;display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;pointer-events:none;z-index:2}
-  .hpbox{height:16px;background:rgba(10,16,18,.85);border:1px solid #4c6b5c;border-radius:999px;overflow:hidden}
+  .hpbox{height:16px;background:rgba(10,6,18,.85);border:1px solid #5b4a8a;border-radius:999px;overflow:hidden}
   .hp{height:100%;width:100%;transition:width .15s}
-  .p1{background:linear-gradient(90deg,#52b788,#2b9348)}
-  .p2{background:linear-gradient(90deg,#f77f00,#d62828);margin-left:auto}
-  .fuel{height:6px;margin-top:4px;background:rgba(10,16,18,.7);border-radius:999px;overflow:hidden}
-  .fuel>i{display:block;height:100%;background:linear-gradient(90deg,#4cc9f0,#90e0ef);width:100%}
-  .tm{font-weight:800;font-size:19px;padding:3px 12px;background:rgba(8,14,16,.85);border-radius:8px;border:1px solid #2e453b}
-  .status{font-size:12px;color:#95b8a8}
+  .p1{background:linear-gradient(90deg,#ffd166,#f77f00)}
+  .p2{background:linear-gradient(90deg,#ff5fa2,#b5179e);margin-left:auto}
+  .fuel{height:6px;margin-top:4px;background:rgba(10,6,18,.7);border-radius:999px;overflow:hidden}
+  .fuel>i{display:block;height:100%;background:linear-gradient(90deg,#00f5d4,#7df9ff);width:100%}
+  .tm{font-weight:800;font-size:19px;padding:3px 12px;background:rgba(10,6,18,.85);border-radius:8px;border:1px solid #5b4a8a}
+  .status{font-size:12px;color:#c4b5fd}
   .pad{width:100%;max-width:980px;padding:12px 14px 20px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
   .grp{display:flex;gap:8px}
-  .tbtn{width:64px;height:64px;border-radius:16px;font-weight:700;background:linear-gradient(#22363f,#14212a);border:1px solid #355246;color:#fff;touch-action:none;box-shadow:0 4px 0 #0b1318;cursor:pointer}
-  .tbtn:active{transform:translateY(2px);box-shadow:0 2px 0 #0b1318}
-  .fire{background:linear-gradient(#e63946,#9b1d25);border-color:#ff4d5a}
-  .nade{background:linear-gradient(#e9891f,#9c4f12);border-color:#f4a261}
-  .shd{background:linear-gradient(#3b82f6,#1d4ed8);border-color:#60a5fa}
+  .tbtn{width:64px;height:64px;border-radius:16px;font-weight:700;background:linear-gradient(#2a1d40,#170f26);border:1px solid #5b4a8a;color:#fff;touch-action:none;box-shadow:0 4px 0 #0a0614;cursor:pointer}
+  .tbtn:active{transform:translateY(2px);box-shadow:0 2px 0 #0a0614}
+  .fire{background:linear-gradient(#00c2a8,#007f73);border-color:#5ff5dd}
+  .nade{background:linear-gradient(#ff5fa2,#9d1e6a);border-color:#ff9ac7}
+  .shd{background:linear-gradient(#7b5cd6,#4b2fa0);border-color:#c4b5fd}
 
-  .rotate-hint{display:none;position:fixed;inset:0;z-index:10;background:rgba(5,10,12,.94);
+  .rotate-hint{display:none;position:fixed;inset:0;z-index:10;background:rgba(8,4,14,.94);
     flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:18px;text-align:center;padding:20px;cursor:pointer}
   .rotate-hint.hide{display:none !important}
   .rotate-hint span{font-size:48px;display:inline-block;animation:spin 1.6s ease-in-out infinite}
-  .rotate-hint small{font-size:13px;color:#95b8a8}
+  .rotate-hint small{font-size:13px;color:#c4b5fd}
   @keyframes spin{0%{transform:rotate(0)}50%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 
   @media (orientation: portrait) and (max-width: 768px) {
@@ -65,7 +65,7 @@ const HTML = `<!DOCTYPE html>
 
   <div class="top">
     <div>
-      <div class="title"><strong>BATTLE ARENA 8 • MILITIA 2D</strong></div>
+      <div class="title"><strong>DUNE PROTOCOL • 2D ARENA</strong></div>
       <div id="status" class="status">Mode: VS Bot</div>
     </div>
     <div class="bar">
@@ -73,7 +73,7 @@ const HTML = `<!DOCTYPE html>
         <option value="bot">VS Bot</option>
         <option value="online">Online Room</option>
       </select>
-      <input id="room" value="ARENA8" style="width:105px" />
+      <input id="room" value="DUNE1" style="width:105px" />
       <button id="join" class="primary">Connect / Reset</button>
     </div>
   </div>
@@ -115,7 +115,7 @@ const modeEl = document.getElementById('mode'), roomEl = document.getElementById
 const wrapEl = document.getElementById('wrap');
 const rotHint = document.getElementById('rotHint');
 
-// গেমের লজিক সব সময় ৯৮০×৫৫০ ধরে চলবে; canvas-এর আসল পিক্সেল আকার স্ক্রিন অনুযায়ী বদলাবে
+// গেমের লজিক সব সময় ৯৮০×৫৫০ ধরে চলবে
 const W = 980, H = 550;
 const GROUND = 475;
 const PLATFORMS = [
@@ -124,27 +124,33 @@ const PLATFORMS = [
   { x: 380, y: 235, w: 220, h: 14 }
 ];
 
+// ক্যারেক্টারের রং ও নাম এক জায়গায়
+const THEME = {
+  p1: { name: 'NOVA', body: '#ffb703', dark: '#8d5a00', visor: '#00f5d4' },
+  p2: { name: 'KITE', body: '#ff5fa2', dark: '#7a0038', visor: '#fee440' },
+  bolt: '#00f5d4', orb: '#ff5fa2'
+};
+
 let ws = null, slot = 1, timeLeft = 90, ko = '', shake = 0, tick = 0, frame = 0;
-let bullets = [], grenades = [], sparks = [], rings = [], leaves = [], clouds = [];
+let bullets = [], grenades = [], sparks = [], rings = [], dust = [], clouds = [];
 let bgCanvas = null;
 
-const mk = (x, y, facing, color, helm) => ({
-  x, y, vx: 0, vy: 0, w: 34, h: 52, facing, color, helm,
+const mk = (x, y, facing, th) => ({
+  x, y, vx: 0, vy: 0, w: 34, h: 52, facing, th,
   hp: 100, fuel: 100, shield: false, fireCd: 0, nadeCd: 0, flash: 0, jetting: false, gunFlash: 0
 });
 
-let p1 = mk(190, GROUND, 1, '#52b788', '#2d6a4f');
-let p2 = mk(750, GROUND, -1, '#e76f51', '#9b2226');
+let p1 = mk(190, GROUND, 1, THEME.p1);
+let p2 = mk(750, GROUND, -1, THEME.p2);
 const inp = { left:false, right:false, jet:false, fire:false, nade:false, shield:false };
 
-/* ---------- স্ক্রিন অনুযায়ী canvas ঠিক করা ---------- */
+/* ---------- স্ক্রিন অনুযায়ী canvas ---------- */
 function fitCanvas() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const cw = wrapEl.clientWidth, ch = wrapEl.clientHeight;
   if (!cw || !ch) return;
   c.width = Math.round(cw * dpr);
   c.height = Math.round(ch * dpr);
-  // অনুপাত ঠিক রেখে মাঝখানে আঁকা (letterbox), ছবি বিকৃত হবে না
   const s = Math.min(c.width / W, c.height / H);
   const ox = (c.width - W * s) / 2;
   const oy = (c.height - H * s) / 2;
@@ -154,157 +160,162 @@ function fitCanvas() {
 /* ---------- ছোট আঁকার সহায়ক ---------- */
 function blob(g, x, y, r) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); }
 function rng(seed) { let s = seed; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
-
-function drawRoundTree(g, x, y, s, dark, light, trunk) {
-  g.fillStyle = trunk;
-  g.fillRect(x - 4 * s, y - 58 * s, 8 * s, 60 * s);
-  g.fillStyle = dark;
-  blob(g, x, y - 80 * s, 34 * s);
-  blob(g, x - 22 * s, y - 62 * s, 24 * s);
-  blob(g, x + 22 * s, y - 62 * s, 24 * s);
-  g.fillStyle = light;
-  blob(g, x - 6 * s, y - 94 * s, 18 * s);
-  blob(g, x + 14 * s, y - 76 * s, 14 * s);
+function rr(g, x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
 }
 
-function drawPine(g, x, y, s, col, trunk) {
-  g.fillStyle = trunk;
-  g.fillRect(x - 3 * s, y - 20 * s, 6 * s, 22 * s);
+function drawCactus(g, x, y, s, col) {
   g.fillStyle = col;
-  for (let i = 0; i < 3; i++) {
-    const top = y - (95 - i * 26) * s;
-    const bot = y - (30 - i * 12) * s;
-    const half = (34 - i * 8) * s;
-    g.beginPath();
-    g.moveTo(x, top);
-    g.lineTo(x - half, bot);
-    g.lineTo(x + half, bot);
-    g.closePath();
-    g.fill();
-  }
+  rr(g, x - 5 * s, y - 60 * s, 10 * s, 62 * s, 5 * s); g.fill();
+  rr(g, x - 20 * s, y - 40 * s, 8 * s, 22 * s, 4 * s); g.fill();
+  rr(g, x - 20 * s, y - 42 * s, 18 * s, 7 * s, 3 * s); g.fill();
+  rr(g, x + 12 * s, y - 30 * s, 8 * s, 18 * s, 4 * s); g.fill();
+  rr(g, x + 4 * s, y - 32 * s, 16 * s, 7 * s, 3 * s); g.fill();
+}
+
+function drawMesa(g, x, y, w, h, col, top) {
+  g.fillStyle = col;
+  g.beginPath();
+  g.moveTo(x, y);
+  g.lineTo(x + w * 0.1, y - h);
+  g.lineTo(x + w * 0.9, y - h);
+  g.lineTo(x + w, y);
+  g.closePath(); g.fill();
+  g.fillStyle = top;
+  g.fillRect(x + w * 0.1, y - h, w * 0.8, 4);
+}
+
+function drawDust(d) {
+  ctx.globalAlpha = d.a;
+  ctx.fillStyle = '#ffd6a5';
+  ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 1;
 }
 
 function drawCloud(x, y, s) {
-  ctx.fillStyle = 'rgba(255,255,255,0.92)';
+  ctx.fillStyle = 'rgba(255,220,190,0.28)';
   blob(ctx, x, y, 26 * s);
   blob(ctx, x + 26 * s, y - 6 * s, 20 * s);
   blob(ctx, x - 24 * s, y - 2 * s, 18 * s);
-  blob(ctx, x + 50 * s, y + 2 * s, 16 * s);
 }
 
-/* ---------- স্থির ব্যাকগ্রাউন্ড (একবারই তৈরি হয়) ---------- */
+/* ---------- স্থির ব্যাকগ্রাউন্ড ---------- */
 function buildBg() {
   const b = document.createElement('canvas');
   b.width = W; b.height = H;
   const g = b.getContext('2d');
   const R = rng(42);
 
+  // সূর্যাস্তের আকাশ
   const sky = g.createLinearGradient(0, 0, 0, GROUND);
-  sky.addColorStop(0, '#3b8ed0');
-  sky.addColorStop(0.55, '#9fd8f0');
-  sky.addColorStop(1, '#e8f6d8');
+  sky.addColorStop(0, '#2b1a4a');
+  sky.addColorStop(0.45, '#7a2e6b');
+  sky.addColorStop(0.8, '#ff7b54');
+  sky.addColorStop(1, '#ffc27a');
   g.fillStyle = sky; g.fillRect(0, 0, W, H);
 
-  const sun = g.createRadialGradient(835, 85, 8, 835, 85, 115);
-  sun.addColorStop(0, 'rgba(255,250,210,1)');
-  sun.addColorStop(0.25, 'rgba(255,236,150,0.85)');
-  sun.addColorStop(1, 'rgba(255,236,150,0)');
-  g.fillStyle = sun; g.fillRect(700, 0, 260, 220);
-  g.fillStyle = '#fff6c9'; blob(g, 835, 85, 22);
+  // বড় সূর্য
+  const sun = g.createRadialGradient(800, 230, 10, 800, 230, 150);
+  sun.addColorStop(0, 'rgba(255,240,190,1)');
+  sun.addColorStop(0.3, 'rgba(255,170,90,0.7)');
+  sun.addColorStop(1, 'rgba(255,120,60,0)');
+  g.fillStyle = sun; g.fillRect(600, 60, 380, 340);
+  g.fillStyle = '#ffe9b0'; blob(g, 800, 230, 46);
 
-  g.fillStyle = '#8fb9c9';
+  // দূরের মেসা
+  drawMesa(g, 60, GROUND - 60, 220, 150, '#6b3a5b', '#8c4f72');
+  drawMesa(g, 520, GROUND - 40, 180, 110, '#5e3150', '#7a4468');
+
+  // পিছনের বালির টিলা
+  g.fillStyle = '#b5583a';
   g.beginPath(); g.moveTo(0, GROUND);
-  for (let x = 0; x <= W; x += 20) g.lineTo(x, 290 + Math.sin(x * 0.011) * 45 + Math.sin(x * 0.027 + 1) * 20);
+  for (let x = 0; x <= W; x += 20) g.lineTo(x, 330 + Math.sin(x * 0.012 + 1) * 26 + Math.sin(x * 0.03) * 10);
   g.lineTo(W, GROUND); g.closePath(); g.fill();
 
-  g.fillStyle = '#5e9d6a';
+  // সামনের টিলা
+  g.fillStyle = '#d07a45';
   g.beginPath(); g.moveTo(0, GROUND);
-  for (let x = 0; x <= W; x += 20) g.lineTo(x, 380 + Math.sin(x * 0.02 + 2) * 22 + Math.sin(x * 0.05) * 8);
+  for (let x = 0; x <= W; x += 20) g.lineTo(x, 390 + Math.sin(x * 0.02 + 2) * 20 + Math.sin(x * 0.06) * 6);
   g.lineTo(W, GROUND); g.closePath(); g.fill();
 
-  for (let i = 0; i < 30; i++) {
-    const x = R() * W, s = 0.5 + R() * 0.35;
-    drawRoundTree(g, x, GROUND - 10, s, '#3d7a4c', '#4f9360', '#4b3621');
-  }
-  for (let i = 0; i < 10; i++) {
-    const x = R() * W, s = 0.7 + R() * 0.4;
-    drawPine(g, x, GROUND - 4, s, '#2f6b45', '#4a3420');
+  // দূরের ক্যাকটাস
+  for (let i = 0; i < 18; i++) {
+    drawCactus(g, R() * W, GROUND - 8, 0.45 + R() * 0.3, '#5b7a3a');
   }
 
+  // মাটি
   const gg = g.createLinearGradient(0, GROUND, 0, H);
-  gg.addColorStop(0, '#5a8f2c');
-  gg.addColorStop(0.12, '#4a7a24');
-  gg.addColorStop(1, '#3b2a1a');
+  gg.addColorStop(0, '#e0a964');
+  gg.addColorStop(0.15, '#c4824a');
+  gg.addColorStop(1, '#5a3420');
   g.fillStyle = gg; g.fillRect(0, GROUND, W, H - GROUND);
 
-  for (let i = 0; i < 260; i++) {
-    g.fillStyle = R() > 0.5 ? 'rgba(0,0,0,0.18)' : 'rgba(255,220,160,0.08)';
-    blob(g, R() * W, GROUND + 14 + R() * (H - GROUND - 14), 1 + R() * 2.5);
+  // বালির দানা
+  for (let i = 0; i < 300; i++) {
+    g.fillStyle = R() > 0.5 ? 'rgba(90,40,20,0.2)' : 'rgba(255,230,180,0.1)';
+    blob(g, R() * W, GROUND + 6 + R() * (H - GROUND - 6), 1 + R() * 2.2);
   }
 
-  g.strokeStyle = '#3f7a1c'; g.lineWidth = 2;
-  for (let x = 0; x < W; x += 5) {
-    const h = 4 + R() * 7;
-    g.beginPath(); g.moveTo(x, GROUND + 2);
-    g.lineTo(x + (R() - 0.5) * 4, GROUND - h); g.stroke();
+  // শুকনো ঘাসের ঝাড়
+  g.strokeStyle = '#8a5a2b'; g.lineWidth = 2;
+  for (let i = 0; i < 40; i++) {
+    const x = R() * W, base = GROUND + 2;
+    for (let k = -1; k <= 1; k++) {
+      g.beginPath(); g.moveTo(x, base);
+      g.lineTo(x + k * 3 + (R() - 0.5) * 3, base - 8 - R() * 6); g.stroke();
+    }
   }
 
-  for (let i = 0; i < 14; i++) {
-    const x = R() * W, s = 0.6 + R() * 0.8;
-    g.fillStyle = R() > 0.5 ? '#6b7280' : '#4b5563';
-    g.beginPath(); g.ellipse(x, GROUND + 6, 9 * s, 5 * s, 0, 0, Math.PI * 2); g.fill();
+  // পাথর
+  for (let i = 0; i < 16; i++) {
+    const x = R() * W, s = 0.6 + R() * 0.9;
+    g.fillStyle = R() > 0.5 ? '#7a5a4a' : '#5a4236';
+    g.beginPath(); g.ellipse(x, GROUND + 6, 10 * s, 5 * s, 0, 0, Math.PI * 2); g.fill();
   }
 
-  for (let i = 0; i < 12; i++) {
-    const x = R() * W, s = 0.6 + R() * 0.6;
-    g.fillStyle = '#2f6b2a';
-    blob(g, x, GROUND + 2, 14 * s);
-    blob(g, x + 12 * s, GROUND + 4, 11 * s);
-    blob(g, x - 12 * s, GROUND + 4, 11 * s);
-    g.fillStyle = '#3c8c3f';
-    blob(g, x + 2 * s, GROUND - 2, 8 * s);
-  }
-
-  const fc = ['#ff6b6b', '#ffd166', '#ffffff', '#c77dff'];
-  for (let i = 0; i < 36; i++) {
-    g.fillStyle = fc[Math.floor(R() * fc.length)];
-    blob(g, R() * W, GROUND - 3 - R() * 4, 2.2);
-  }
-
+  // প্ল্যাটফর্ম: ইস্পাত + হ্যাজার্ড স্ট্রাইপ
   for (const pl of PLATFORMS) {
-    g.fillStyle = 'rgba(0,0,0,0.2)';
+    g.fillStyle = 'rgba(0,0,0,0.3)';
     g.fillRect(pl.x + 6, pl.y + pl.h, pl.w - 6, 6);
 
     const pg = g.createLinearGradient(0, pl.y, 0, pl.y + pl.h);
-    pg.addColorStop(0, '#9a7449');
-    pg.addColorStop(1, '#5a4128');
+    pg.addColorStop(0, '#6b7a8f');
+    pg.addColorStop(1, '#2f3a4a');
     g.fillStyle = pg;
     g.fillRect(pl.x, pl.y, pl.w, pl.h);
-    g.strokeStyle = 'rgba(0,0,0,0.3)'; g.lineWidth = 1;
-    for (let px = pl.x + 25; px < pl.x + pl.w; px += 25) {
-      g.beginPath(); g.moveTo(px, pl.y); g.lineTo(px, pl.y + pl.h); g.stroke();
-    }
 
-    g.fillStyle = '#5fae3c';
-    g.fillRect(pl.x - 2, pl.y - 4, pl.w + 4, 6);
-    g.fillStyle = '#4a9430';
-    for (let bx = pl.x; bx < pl.x + pl.w; bx += 12) blob(g, bx + 4, pl.y - 4, 4);
-
-    g.strokeStyle = '#2f6b2a'; g.lineWidth = 2;
-    for (let k = 0; k < 2; k++) {
-      const vx = k === 0 ? pl.x + 8 : pl.x + pl.w - 10;
-      g.beginPath(); g.moveTo(vx, pl.y + pl.h);
-      g.quadraticCurveTo(vx + 6, pl.y + pl.h + 12, vx - 2, pl.y + pl.h + 22 + R() * 10);
-      g.stroke();
+    // ওপরের হ্যাজার্ড স্ট্রাইপ
+    g.save();
+    g.beginPath(); g.rect(pl.x, pl.y - 5, pl.w, 6); g.clip();
+    for (let sx = pl.x - 10; sx < pl.x + pl.w + 10; sx += 12) {
+      g.fillStyle = '#ffd166';
+      g.beginPath();
+      g.moveTo(sx, pl.y + 1); g.lineTo(sx + 6, pl.y + 1);
+      g.lineTo(sx + 12, pl.y - 5); g.lineTo(sx + 6, pl.y - 5);
+      g.closePath(); g.fill();
+      g.fillStyle = '#1b1b1b';
+      g.beginPath();
+      g.moveTo(sx + 6, pl.y + 1); g.lineTo(sx + 12, pl.y + 1);
+      g.lineTo(sx + 18, pl.y - 5); g.lineTo(sx + 12, pl.y - 5);
+      g.closePath(); g.fill();
     }
-    g.fillStyle = '#2f7d32';
-    blob(g, pl.x + pl.w * 0.3, pl.y - 6, 9);
-    blob(g, pl.x + pl.w * 0.3 + 9, pl.y - 4, 7);
+    g.restore();
+
+    // রিভেট
+    g.fillStyle = '#c0cad6';
+    for (let bx = pl.x + 8; bx < pl.x + pl.w; bx += 26) blob(g, bx, pl.y + pl.h / 2, 1.6);
   }
 
+  // ভিগনেট
   const vg = g.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.65);
   vg.addColorStop(0, 'rgba(0,0,0,0)');
-  vg.addColorStop(1, 'rgba(0,0,0,0.35)');
+  vg.addColorStop(1, 'rgba(10,0,20,0.45)');
   g.fillStyle = vg; g.fillRect(0, 0, W, H);
 
   return b;
@@ -312,8 +323,8 @@ function buildBg() {
 
 /* ---------- খেলার অবস্থা ---------- */
 function resetRound() {
-  p1 = mk(190, GROUND, 1, '#52b788', '#2d6a4f');
-  p2 = mk(750, GROUND, -1, '#e76f51', '#9b2226');
+  p1 = mk(190, GROUND, 1, THEME.p1);
+  p2 = mk(750, GROUND, -1, THEME.p2);
   bullets = []; grenades = []; sparks = []; rings = [];
   timeLeft = 90; ko = '';
 }
@@ -323,12 +334,12 @@ function connectOnline() {
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
   ws = new WebSocket(proto + '//' + location.host);
   ws.onopen = () => {
-    ws.send(JSON.stringify({ type: 'join', room: (roomEl.value || 'ARENA8').trim().toUpperCase() }));
+    ws.send(JSON.stringify({ type: 'join', room: (roomEl.value || 'DUNE1').trim().toUpperCase() }));
     statusEl.textContent = 'Online Room: Connecting...';
   };
   ws.onmessage = (ev) => {
     const m = JSON.parse(ev.data);
-    if (m.type === 'init') { slot = m.slot; resetRound(); statusEl.textContent = 'Online Room: Soldier ' + slot; }
+    if (m.type === 'init') { slot = m.slot; resetRound(); statusEl.textContent = 'Online Room: Player ' + slot; }
     if (m.type === 'state' && m.from !== slot) {
       const target = slot === 1 ? p2 : p1;
       Object.assign(target, m.state);
@@ -352,7 +363,7 @@ modeEl.onchange = applyMode;
 setInterval(() => {
   if (!ko && timeLeft > 0) {
     timeLeft--; tmEl.textContent = timeLeft;
-    if (!timeLeft) ko = p1.hp >= p2.hp ? 'ALPHA WINS' : 'BRAVO WINS';
+    if (!timeLeft) ko = p1.hp >= p2.hp ? 'NOVA WINS' : 'KITE WINS';
   }
 }, 1000);
 
@@ -380,7 +391,7 @@ function fireWeapon(shooter, owner) {
     owner, life: 55
   };
   bullets.push(b);
-  addSparks(b.x, b.y, '#ffd166', 5);
+  addSparks(b.x, b.y, THEME.bolt, 5);
   sendShot('bullet', b);
 }
 
@@ -408,7 +419,7 @@ function stepSoldier(s, k) {
   s.jetting = false;
   if (k.jet && s.fuel > 1 && !ko) {
     s.vy -= 1.15; s.fuel = Math.max(0, s.fuel - 1.35); s.jetting = true;
-    if (Math.random() < 0.7) sparks.push({ x: s.x + s.w / 2 - s.facing * 6, y: s.y - 6, vx: (Math.random() - .5) * 2, vy: 3 + Math.random() * 3, life: 10, color: '#4cc9f0' });
+    if (Math.random() < 0.7) sparks.push({ x: s.x + s.w / 2 - s.facing * 6, y: s.y - 6, vx: (Math.random() - .5) * 2, vy: 3 + Math.random() * 3, life: 10, color: '#7df9ff' });
   } else {
     s.fuel = Math.min(100, s.fuel + 0.55);
   }
@@ -451,131 +462,150 @@ function damageSoldier(target, dmg, kx) {
   target.vx += kx * (target.shield ? 0.3 : 1);
   target.flash = 7;
   shake = Math.max(shake, target.shield ? 3 : 8);
-  addSparks(target.x + target.w / 2, target.y - target.h / 2, target.shield ? '#60a5fa' : '#ff595e', 10);
-  if (target.hp === 0) ko = target === p1 ? 'BRAVO WINS' : 'ALPHA WINS';
+  addSparks(target.x + target.w / 2, target.y - target.h / 2, target.shield ? '#7df9ff' : '#ff595e', 10);
+  if (target.hp === 0) ko = target === p1 ? 'KITE WINS' : 'NOVA WINS';
 }
 
-/* ---------- আঁকা ---------- */
+/* ---------- আঁকা: রোবট-সৈনিক ---------- */
 function drawSoldier(s, label) {
   ctx.save();
   const cx = s.x + s.w / 2;
+  const th = s.th;
   const onGround = s.y >= GROUND - 1;
   const moving = Math.abs(s.vx) > 0.6 && !s.jetting && onGround;
   const step = moving ? Math.sin(frame * 0.45) : 0;
+  const body = s.flash ? '#ffffff' : th.body;
 
+  // ছায়া
   const lift = Math.max(0, GROUND - s.y);
-  ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  ctx.fillStyle = 'rgba(40,10,20,0.35)';
   ctx.beginPath();
   ctx.ellipse(cx, GROUND + 4, Math.max(6, 16 - lift * 0.03), 4, 0, 0, Math.PI * 2);
   ctx.fill();
 
+  // জেট ফ্লেম (পিঠ থেকে)
   if (s.jetting) {
-    const fx = cx - s.facing * 8;
+    const fx = cx - s.facing * 10;
     const grd = ctx.createLinearGradient(0, s.y - 16, 0, s.y + 16);
-    grd.addColorStop(0, '#fff3b0');
-    grd.addColorStop(0.4, '#ff9f1c');
-    grd.addColorStop(1, 'rgba(255,60,0,0)');
+    grd.addColorStop(0, '#e0fffa');
+    grd.addColorStop(0.4, '#7df9ff');
+    grd.addColorStop(1, 'rgba(0,120,255,0)');
     ctx.fillStyle = grd;
     ctx.beginPath();
-    ctx.moveTo(fx, s.y - 16);
-    ctx.lineTo(fx - 6, s.y + 8 + Math.random() * 10);
-    ctx.lineTo(fx + 6, s.y + 8);
+    ctx.moveTo(fx - 3, s.y - 20);
+    ctx.lineTo(fx - 8, s.y + 8 + Math.random() * 10);
+    ctx.lineTo(fx + 2, s.y + 8);
     ctx.closePath(); ctx.fill();
   }
 
-  ctx.fillStyle = '#2b2d42';
-  ctx.fillRect(cx - 8, s.y - 16, 6, 14 - Math.max(0, step) * 4);
-  ctx.fillRect(cx + 2, s.y - 16, 6, 14 - Math.max(0, -step) * 4);
-  ctx.fillStyle = '#1b1b1b';
-  ctx.fillRect(cx - 9, s.y - 3 - Math.max(0, step) * 4, 8, 3);
-  ctx.fillRect(cx + 1, s.y - 3 - Math.max(0, -step) * 4, 8, 3);
+  // পা
+  ctx.fillStyle = th.dark;
+  rr(ctx, cx - 9, s.y - 17 - Math.max(0, step) * 2, 7, 15, 2); ctx.fill();
+  rr(ctx, cx + 2, s.y - 17 - Math.max(0, -step) * 2, 7, 15, 2); ctx.fill();
+  ctx.fillStyle = '#1b1b24';
+  rr(ctx, cx - 10, s.y - 4 - Math.max(0, step) * 2, 9, 4, 2); ctx.fill();
+  rr(ctx, cx + 1, s.y - 4 - Math.max(0, -step) * 2, 9, 4, 2); ctx.fill();
 
-  ctx.fillStyle = s.flash ? '#ffffff' : s.color;
-  ctx.fillRect(cx - 12 - s.facing * 2, s.y - 34, 5, 14);
+  // পিছনের হাত
+  ctx.fillStyle = th.dark;
+  rr(ctx, cx - 13 - s.facing * 2, s.y - 34, 5, 13, 2); ctx.fill();
 
-  const tg = ctx.createLinearGradient(0, s.y - 38, 0, s.y - 14);
-  tg.addColorStop(0, s.flash ? '#ffffff' : s.color);
-  tg.addColorStop(1, s.flash ? '#dddddd' : s.helm);
+  // শরীর (গোলাকার)
+  const tg = ctx.createLinearGradient(0, s.y - 40, 0, s.y - 14);
+  tg.addColorStop(0, body);
+  tg.addColorStop(1, s.flash ? '#dddddd' : th.dark);
   ctx.fillStyle = tg;
-  ctx.fillRect(cx - 10, s.y - 38, 20, 24);
-  ctx.fillStyle = '#263238';
-  ctx.fillRect(cx - 10, s.y - 18, 20, 4);
-  ctx.fillStyle = '#4a5a52';
-  ctx.fillRect(cx - 6, s.y - 32, 12, 8);
+  rr(ctx, cx - 11, s.y - 40, 22, 26, 7); ctx.fill();
 
-  const gx = s.facing === 1 ? cx + 4 : cx - 30;
-  ctx.fillStyle = '#37474f';
-  ctx.fillRect(gx, s.y - 30, 26, 7);
-  ctx.fillStyle = '#263238';
-  ctx.fillRect(s.facing === 1 ? gx + 18 : gx, s.y - 24, 8, 8);
-  ctx.fillStyle = '#90a4ae';
-  ctx.fillRect(s.facing === 1 ? gx + 22 : gx + 2, s.y - 29, 4, 2);
+  // বুকের প্যানেল ও ব্যাটারি
+  ctx.fillStyle = 'rgba(20,10,30,0.45)';
+  rr(ctx, cx - 7, s.y - 30, 14, 9, 2); ctx.fill();
+  ctx.fillStyle = th.visor;
+  blob(ctx, cx, s.y - 25.5, 2.2);
 
-  ctx.fillStyle = s.flash ? '#ffffff' : s.color;
-  ctx.fillRect(cx + 2, s.y - 34, 6, 12);
+  // জেটপ্যাক (পিঠে)
+  ctx.fillStyle = '#2a2a3a';
+  rr(ctx, cx - 16 + s.facing * 4, s.y - 38, 6, 18, 2); ctx.fill();
 
+  // বন্দুক (প্লাজমা রাইফেল)
+  const gx = s.facing === 1 ? cx + 4 : cx - 32;
+  ctx.fillStyle = '#3a3f55';
+  rr(ctx, gx, s.y - 30, 28, 7, 2); ctx.fill();
+  ctx.fillStyle = th.visor;
+  ctx.fillRect(s.facing === 1 ? gx + 24 : gx + 2, s.y - 28, 4, 3);
+  ctx.fillStyle = '#23263a';
+  ctx.fillRect(s.facing === 1 ? gx + 8 : gx + 16, s.y - 24, 6, 8);
+
+  // সামনের হাত
+  ctx.fillStyle = body;
+  rr(ctx, cx + 2, s.y - 34, 6, 12, 2); ctx.fill();
+
+  // মাজল ফ্ল্যাশ (প্লাজমা)
   if (s.gunFlash > 0) {
     const mx = s.facing === 1 ? gx + 30 : gx - 4;
     const my = s.y - 27;
     const len = 10 + Math.random() * 8;
-    ctx.fillStyle = '#fff3b0';
+    ctx.fillStyle = '#e0fffa';
     ctx.beginPath();
     ctx.moveTo(mx, my);
-    ctx.lineTo(mx + s.facing * len, my - 6);
+    ctx.lineTo(mx + s.facing * len, my - 5);
     ctx.lineTo(mx + s.facing * len * 0.6, my);
-    ctx.lineTo(mx + s.facing * len, my + 6);
+    ctx.lineTo(mx + s.facing * len, my + 5);
     ctx.closePath(); ctx.fill();
   }
 
-  ctx.fillStyle = '#f1c27d';
-  ctx.fillRect(cx - 4, s.y - 47, 8, 6);
-  ctx.fillStyle = s.flash ? '#ffffff' : s.helm;
-  ctx.beginPath(); ctx.arc(cx, s.y - 46, 11, Math.PI, 0); ctx.fill();
-  ctx.fillRect(cx - 11, s.y - 46, 22, 3);
-  ctx.fillStyle = '#1d3557';
-  ctx.fillRect(cx + (s.facing === 1 ? -2 : -8), s.y - 47, 10, 4);
+  // মাথা (ভাইজার সহ হেলমেট)
+  ctx.fillStyle = s.flash ? '#ffffff' : '#cfd8e3';
+  rr(ctx, cx - 9, s.y - 52, 18, 14, 6); ctx.fill();
+  ctx.fillStyle = '#10141f';
+  rr(ctx, cx + (s.facing === 1 ? -4 : -7), s.y - 48, 11, 6, 3); ctx.fill();
+  ctx.fillStyle = th.visor;
+  ctx.fillRect(cx + (s.facing === 1 ? -2 : -5), s.y - 46.5, 7, 2);
 
+  // ঢাল
   if (s.shield) {
     const pulse = 0.6 + Math.sin(frame * 0.2) * 0.2;
-    ctx.strokeStyle = 'rgba(96,165,250,' + pulse + ')';
+    ctx.strokeStyle = 'rgba(125,249,255,' + pulse + ')';
     ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(cx, s.y - 26, 34, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = 'rgba(96,165,250,0.12)';
+    ctx.fillStyle = 'rgba(125,249,255,0.12)';
     ctx.beginPath(); ctx.arc(cx, s.y - 26, 34, 0, Math.PI * 2); ctx.fill();
   }
 
+  // নাম ও এইচপি বার
   ctx.textAlign = 'center';
   ctx.font = 'bold 11px system-ui';
   ctx.fillStyle = 'rgba(0,0,0,0.5)';
   ctx.fillText(label, cx + 1, s.y - 67);
-  ctx.fillStyle = '#e2e8f0';
+  ctx.fillStyle = '#fbe9ff';
   ctx.fillText(label, cx, s.y - 68);
   ctx.fillStyle = 'rgba(0,0,0,0.6)';
   ctx.fillRect(cx - 18, s.y - 63, 36, 4);
-  ctx.fillStyle = s.hp > 50 ? '#52b788' : (s.hp > 25 ? '#f4a261' : '#e63946');
+  ctx.fillStyle = s.hp > 50 ? '#7df9ff' : (s.hp > 25 ? '#ffd166' : '#ff595e');
   ctx.fillRect(cx - 18, s.y - 63, 36 * (s.hp / 100), 4);
 
   ctx.restore();
 }
 
 function drawBullet(b) {
-  ctx.strokeStyle = 'rgba(255,230,120,0.45)';
+  ctx.strokeStyle = 'rgba(0,245,212,0.45)';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(b.x - b.vx * 2.5, b.y);
   ctx.lineTo(b.x, b.y);
   ctx.stroke();
-  ctx.fillStyle = '#ffe66d';
-  ctx.fillRect(b.x - 6, b.y - 2, 12, 4);
+  ctx.fillStyle = THEME.bolt;
+  rr(ctx, b.x - 6, b.y - 2, 12, 4, 2); ctx.fill();
 }
 
 function drawGrenade(g) {
-  ctx.fillStyle = '#4a5d23';
+  const pulse = 1 + Math.sin(frame * 0.4) * 0.12;
+  ctx.fillStyle = 'rgba(255,95,162,0.3)';
+  blob(ctx, g.x, g.y, 9 * pulse);
+  ctx.fillStyle = THEME.orb;
   blob(ctx, g.x, g.y, 6);
-  ctx.fillStyle = '#7d8f3a';
-  blob(ctx, g.x - 2, g.y - 2, 2.5);
-  ctx.fillStyle = '#9ca3af';
-  ctx.fillRect(g.x - 2, g.y - 8, 4, 3);
+  ctx.fillStyle = '#ffe0f0';
+  blob(ctx, g.x - 2, g.y - 2, 2);
 }
 
 /* ---------- মূল লুপ ---------- */
@@ -614,7 +644,7 @@ function loop() {
     const g = grenades[i]; g.vy += 0.35; g.x += g.vx; g.y += g.vy; g.fuse--;
     if (g.y > GROUND) { g.y = GROUND; g.vy *= -0.45; g.vx *= 0.7; }
     if (g.fuse <= 0) {
-      addSparks(g.x, g.y, '#fb8500', 26);
+      addSparks(g.x, g.y, '#ff5fa2', 26);
       addSparks(g.x, g.y, '#ffd166', 12);
       rings.push({ x: g.x, y: g.y, r: 6, life: 18 });
       shake = Math.max(shake, 14);
@@ -631,62 +661,57 @@ function loop() {
   hp1El.style.width = p1.hp + '%'; hp2El.style.width = p2.hp + '%';
   f1El.style.width = p1.fuel + '%'; f2El.style.width = p2.fuel + '%';
 
-  // পুরো ফ্রেম আবার আঁকার আগে স্ক্রিন পরিষ্কার
+  // স্ক্রিন পরিষ্কার
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = '#0b1116';
+  ctx.fillStyle = '#0d0716';
   ctx.fillRect(0, 0, c.width, c.height);
   ctx.restore();
 
   ctx.save();
-  // canvas-এর স্কেল (fitCanvas) ধরে রেখে আঁকা; শুধু letterbox ভেতরে আঁকা
-  const cur = ctx.getTransform();
-  ctx.setTransform(cur);
+  // fitCanvas-এর স্কেল বজায় রেখে আঁকা
   if (shake > 0) { ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= 0.82; }
 
   ctx.drawImage(bgCanvas, 0, 0, W, H);
 
+  // ভাসমান মেঘ
   for (const cl of clouds) {
     cl.x += cl.v;
     if (cl.x > W + 80) cl.x = -80;
     drawCloud(cl.x, cl.y, cl.s);
   }
 
-  drawSoldier(p1, 'ALPHA');
-  drawSoldier(p2, 'BRAVO');
+  drawSoldier(p1, THEME.p1.name);
+  drawSoldier(p2, THEME.p2.name);
 
   for (const b of bullets) drawBullet(b);
   for (const g of grenades) drawGrenade(g);
 
-  if (frame % 45 === 0 && leaves.length < 20) {
-    leaves.push({ x: Math.random() * W, y: -10, vy: 0.6 + Math.random() * 0.6, ph: Math.random() * 6,
-      col: Math.random() > 0.5 ? '#8bc34a' : '#e6a23c' });
+  // ধুলোর কণা
+  if (frame % 6 === 0 && dust.length < 60) {
+    dust.push({ x: Math.random() * W, y: GROUND - Math.random() * 200, r: 0.8 + Math.random() * 1.4,
+      vx: 0.6 + Math.random() * 1.2, vy: 0.1 + Math.random() * 0.3, a: 0.2 + Math.random() * 0.3 });
   }
-  for (let i = leaves.length - 1; i >= 0; i--) {
-    const l = leaves[i];
-    l.ph += 0.04;
-    l.x += Math.sin(l.ph) * 0.9 + 0.2;
-    l.y += l.vy;
-    ctx.save();
-    ctx.translate(l.x, l.y);
-    ctx.rotate(Math.sin(l.ph) * 1.2);
-    ctx.fillStyle = l.col;
-    ctx.beginPath(); ctx.ellipse(0, 0, 4.5, 2.2, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-    if (l.y > GROUND || l.x > W + 20) leaves.splice(i, 1);
+  for (let i = dust.length - 1; i >= 0; i--) {
+    const d = dust[i];
+    d.x += d.vx; d.y += d.vy;
+    drawDust(d);
+    if (d.x > W + 10 || d.y > GROUND) dust.splice(i, 1);
   }
 
+  // বিস্ফোরণের রিং
   for (let i = rings.length - 1; i >= 0; i--) {
     const r = rings[i];
     r.r += 6; r.life--;
     ctx.globalAlpha = Math.max(0, r.life / 18);
-    ctx.strokeStyle = '#ffb703';
+    ctx.strokeStyle = '#ff5fa2';
     ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2); ctx.stroke();
     ctx.globalAlpha = 1;
     if (r.life <= 0) rings.splice(i, 1);
   }
 
+  // স্পার্ক
   for (let i = sparks.length - 1; i >= 0; i--) {
     const sp = sparks[i]; sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.15; sp.life--;
     ctx.fillStyle = sp.color;
@@ -744,7 +769,7 @@ wss.on('connection', (ws) => {
   ws.on('message', (raw) => {
     let msg; try { msg = JSON.parse(raw); } catch { return; }
     if (msg.type === 'join') {
-      roomName = String(msg.room || 'ARENA8').slice(0, 16);
+      roomName = String(msg.room || 'DUNE1').slice(0, 16);
       if (!rooms.has(roomName)) rooms.set(roomName, new Set());
       const set = rooms.get(roomName);
       slot = set.size === 0 ? 1 : 2;
@@ -768,4 +793,4 @@ wss.on('connection', (ws) => {
   });
 });
 
-server.listen(PORT, () => console.log('Battle Arena 8 Militia running on ' + PORT));
+server.listen(PORT, () => console.log('Dune Protocol running on ' + PORT));
