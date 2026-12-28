@@ -1,7 +1,175 @@
-<!doctype html>
-<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>BATTLE ARENA 8</title><link rel="stylesheet" href="style.css"></head>
-<body><main class="shell">
-<header><div><div class="eyebrow">MULTIPLAYER • REAL-TIME</div><h1>BATTLE <span>ARENA 8</span></h1></div><div class="online" id="status">● সংযোগ হচ্ছে</div></header>
-<section id="lobby" class="panel"><h2>যুদ্ধে যোগ দিন</h2><p>নিজের নাম ও রুম কোড দিন। একই কোড ব্যবহার করে বন্ধুরা যোগ দিতে পারবে।</p><label>আপনার নাম</label><input id="name" maxlength="16" placeholder="যেমন: Player 1"><label>রুম কোড</label><input id="room" maxlength="8" placeholder="যেমন: ARENA8" value="ARENA8"><button id="join">JOIN BATTLE</button><div id="error"></div><small>সর্বোচ্চ ৮ জন • WASD / Arrow Keys • Space বা Fire</small></section>
-<section id="game" hidden><div class="hud"><div>ROOM: <b id="roomLabel"></b> <button class="copy" id="copy">কোড কপি</button></div><div id="count">খেলোয়াড়: 0/8</div></div><canvas id="arena" width="1000" height="650"></canvas><div class="help">কম্পিউটার: WASD / Arrow Keys দিয়ে চলুন, মাউসের দিকে তাকিয়ে Space দিয়ে গুলি করুন। মোবাইল: নিচের কন্ট্রোল ব্যবহার করুন।</div><div class="mobile"><div class="pad"><button data-dir="up">▲</button><div><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div></div><button id="fire">FIRE</button></div></section>
-<footer>একই রুম কোড শেয়ার করে বন্ধুদের আমন্ত্রণ জানান।</footer></main><script src="/socket.io/socket.io.js"></script><script src="game.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<title>BATTLE ARENA 8</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- মেইন মেনু -->
+<div id="menuScreen" class="screen active">
+  <div class="menu-card">
+    <div class="logo">BATTLE ARENA <span>8</span></div>
+    <p class="subtitle">2D Online Multiplayer Jetpack Shooter (Max 8 Players)</p>
+
+    <div class="profile-mini">
+      <input id="playerName" maxlength="12" placeholder="Your Soldier Name" />
+      <div class="avatars" id="avatarPicker"></div>
+    </div>
+
+    <div class="menu-grid">
+      <div class="panel">
+        <h3>Practice Mode (VS Bots)</h3>
+        <div class="row">
+          <select id="pracMap">
+            <option value="military">Military Base</option>
+            <option value="desert">Desert Battlefield</option>
+            <option value="industrial">Industrial Zone</option>
+          </select>
+          <select id="pracMode">
+            <option value="ffa">Free For All</option>
+            <option value="tdm">Team Deathmatch</option>
+          </select>
+        </div>
+        <button id="btnPractice" class="btn primary full">PLAY PRACTICE</button>
+      </div>
+
+      <div class="panel">
+        <h3>Online Multiplayer (8 Players)</h3>
+        <div class="row">
+          <select id="createMap">
+            <option value="military">Military Base</option>
+            <option value="desert">Desert Battlefield</option>
+            <option value="industrial">Industrial Zone</option>
+          </select>
+          <select id="createMode">
+            <option value="ffa">Free For All</option>
+            <option value="tdm">Team Deathmatch</option>
+          </select>
+        </div>
+        <input id="createPass" placeholder="Password (Optional)" maxlength="12" class="full-inp" />
+        <button id="btnCreateRoom" class="btn accent full">CREATE ROOM</button>
+
+        <div class="divider">OR JOIN WITH CODE</div>
+        <div class="row">
+          <input id="joinCode" placeholder="Room Code" maxlength="6" style="text-transform:uppercase" />
+          <input id="joinPass" placeholder="Pass (if any)" maxlength="12" />
+        </div>
+        <button id="btnJoinRoom" class="btn full">JOIN ROOM</button>
+      </div>
+    </div>
+
+    <div id="menuErr" class="err-msg"></div>
+
+    <div class="menu-footer">
+      <button id="btnWeapons" class="btn small">Weapons</button>
+      <button id="btnProfile" class="btn small">Profile</button>
+      <button id="btnSettings" class="btn small">Settings</button>
+      <button id="btnAbout" class="btn small">Controls</button>
+    </div>
+  </div>
+</div>
+
+<!-- ওয়েটিং লবি (সর্বোচ্চ ৮ জন) -->
+<div id="lobbyScreen" class="screen">
+  <div class="lobby-card">
+    <div class="lobby-head">
+      <div>
+        <h2>ROOM: <span id="lobbyCode" class="hl">-----</span></h2>
+        <div id="lobbyInfo" class="subtitle">Waiting for players...</div>
+      </div>
+      <button id="btnCopyCode" class="btn small">Copy Code</button>
+    </div>
+
+    <div id="hostControls" class="host-box">
+      <select id="lobbyMode">
+        <option value="ffa">Free For All</option>
+        <option value="tdm">Team Deathmatch</option>
+      </select>
+      <select id="lobbyMap">
+        <option value="military">Military Base</option>
+        <option value="desert">Desert Battlefield</option>
+        <option value="industrial">Industrial Zone</option>
+      </select>
+    </div>
+
+    <div id="lobbyPlayers" class="lobby-list"></div>
+
+    <div class="lobby-actions">
+      <button id="btnSwitchTeam" class="btn small" style="display:none">Switch Team</button>
+      <button id="btnStartMatch" class="btn primary">START MATCH</button>
+      <button id="btnLeaveLobby" class="btn danger">LEAVE</button>
+    </div>
+  </div>
+</div>
+
+<!-- গেম এরিনা -->
+<div id="gameScreen" class="screen">
+  <div class="wrap" id="wrap">
+    <div class="hud">
+      <div class="bars">
+        <div class="bar-row"><span>HP</span><div class="meter"><div id="hpBar" class="fill hp"></div></div></div>
+        <div class="bar-row"><span>ARM</span><div class="meter"><div id="armBar" class="fill arm"></div></div></div>
+        <div class="bar-row"><span>JET</span><div class="meter"><div id="jetBar" class="fill jet"></div></div></div>
+        <div class="bar-row"><span>SHD</span><div class="meter"><div id="shdBar" class="fill shd"></div></div></div>
+        <div class="wep-txt"><span id="wepName">Assault Rifle (28)</span><span id="nadeCnt">Nades: 3</span></div>
+      </div>
+
+      <div class="center-hud">
+        <div id="tm" class="tm">180</div>
+        <div id="kd" class="kd">K: 0 | D: 0</div>
+      </div>
+
+      <div class="top-right">
+        <button id="btnFsGame" class="mini-btn" title="Fullscreen">⛶</button>
+        <button id="btnExitGame" class="mini-btn danger">EXIT</button>
+      </div>
+    </div>
+
+    <div id="killfeed" class="killfeed"></div>
+    <div class="help-pc">WASD: Move+Jet | S: Crouch | Mouse: Aim & Shoot | R: Reload | Q: Swap | G/R-Click: Nade | F/E: Melee | Shift: Shield | Z: Zoom | Tab: Score</div>
+
+    <div id="scoreboard" class="scoreboard">
+      <div class="sb-box">
+        <h3 id="sbTitle">SCOREBOARD</h3>
+        <div id="sbTeamScore" class="team-score"></div>
+        <div id="sbList"></div>
+        <div id="sbBtns" class="row" style="margin-top:12px;display:none">
+          <button id="btnPlayAgain" class="btn primary" style="flex:1">Back to Lobby / Replay</button>
+        </div>
+      </div>
+    </div>
+
+    <canvas id="c"></canvas>
+  </div>
+
+  <!-- মোবাইল ডুয়াল জয়স্টিক -->
+  <div class="pad">
+    <div class="stick" id="moveStick"><div class="knob"></div></div>
+    <div class="btns">
+      <button class="tbtn nade" data-k="nade">NADE</button>
+      <button class="tbtn melee" data-k="melee">HIT</button>
+      <button class="tbtn shd" data-k="shield">SHD</button>
+      <button class="tbtn" data-k="swap">SWAP</button>
+      <button class="tbtn" data-k="reload">RLD</button>
+      <button class="tbtn" data-k="zoom">ZOOM</button>
+    </div>
+    <div class="stick aim" id="aimStick"><div class="knob"></div></div>
+  </div>
+</div>
+
+<!-- মডাল (Weapons / Profile / Settings / Controls) -->
+<div id="modal" class="modal">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="modalTitle">Info</h3><button id="btnCloseModal" class="btn small">✕</button></div>
+    <div id="modalBody" class="modal-body"></div>
+  </div>
+</div>
+
+<script src="maps.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
