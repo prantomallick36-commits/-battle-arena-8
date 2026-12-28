@@ -10,13 +10,6 @@ const AudioEngine = (function () {
     if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
   }
 
-  function setVolume(v) {
-    vol = Math.max(0, Math.min(1, v));
-    localStorage.setItem('ba8_vol', String(vol));
-  }
-
-  function getVolume() { return vol; }
-
   function tone(f1, f2, dur, type, gainVal) {
     if (vol <= 0.01 || !ctx) return;
     try {
@@ -49,10 +42,9 @@ const AudioEngine = (function () {
 
   function shoot(wKey) {
     if (wKey === 'SNIPER') { tone(520, 75, 0.25, 'sawtooth', 0.18); noise(0.14, 0.18); }
-    else if (wKey === 'SHOTGUN') { noise(0.18, 0.22); tone(180, 45, 0.15, 'triangle', 0.16); }
-    else if (wKey === 'ROCKET') { tone(150, 40, 0.3, 'sawtooth', 0.17); noise(0.22, 0.15); }
     else if (wKey === 'SMG') { tone(620, 210, 0.06, 'square', 0.08); }
-    else { tone(390, 110, 0.09, 'sawtooth', 0.1); }
+    else if (wKey === 'AK47') { tone(360, 95, 0.11, 'sawtooth', 0.12); noise(0.08, 0.12); }
+    else { tone(440, 140, 0.08, 'triangle', 0.1); }
   }
 
   function boom() { noise(0.32, 0.26); tone(110, 28, 0.34, 'sawtooth', 0.2); }
@@ -60,5 +52,5 @@ const AudioEngine = (function () {
   function pickup() { tone(520, 880, 0.12, 'sine', 0.11); }
   function click() { tone(600, 400, 0.04, 'sine', 0.07); }
 
-  return { init, setVolume, getVolume, shoot, boom, melee, pickup, click };
+  return { init, shoot, boom, melee, pickup, click };
 })();

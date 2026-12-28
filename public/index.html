@@ -8,28 +8,25 @@
 <script type="importmap">
 {
   "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
   }
 }
 </script>
 </head>
 <body>
 
-<!-- মেইন মেনু -->
 <div id="menuScreen" class="screen active">
   <div class="card">
     <div class="logo">CHOWRASTA <span>OPS 3D</span></div>
-    <p class="sub">Bangladeshi 3D Tactical Browser FPS (CS/Valorant Style • Max 8 Players)</p>
-
+    <p class="sub">3D Tactical Browser FPS (Max 8 Players)</p>
     <input id="playerName" maxlength="12" placeholder="Your Name (e.g. Hero)" class="full-inp" />
-
     <div class="grid">
       <div class="box">
         <h3>Practice Mode (VS 3D Bots)</h3>
         <p class="mini">একা প্র্যাকটিস করুন এবং হেডশট শিখুন</p>
         <button id="btnPractice" class="btn primary full">PLAY VS BOTS (3D)</button>
       </div>
-
       <div class="box">
         <h3>Online Multiplayer (8 Players)</h3>
         <select id="createMode" class="full-inp">
@@ -47,7 +44,6 @@
   </div>
 </div>
 
-<!-- ওয়েটিং লবি -->
 <div id="lobbyScreen" class="screen">
   <div class="card small">
     <h2>ROOM: <span id="lobbyCode" class="hl">-----</span></h2>
@@ -61,11 +57,9 @@
   </div>
 </div>
 
-<!-- 3D গেম স্ক্রিন -->
 <div id="gameScreen" class="screen">
   <div id="viewport"></div>
 
-  <!-- টপ HUD -->
   <div class="hud-top">
     <div class="stat-pill">
       <span id="hudTeam" class="tag red">RED</span>
@@ -73,34 +67,27 @@
       <span>ARM: <strong id="hudArm">0</strong></span>
       <span class="cash">৳<strong id="hudCash">800</strong></span>
     </div>
-
     <div class="round-pill">
       <div id="hudPhase">BUY PHASE</div>
       <div id="hudTimer" class="big-tm">10</div>
       <div id="hudScore">RED 0 : 0 BLUE</div>
     </div>
-
     <div class="top-btns">
       <button id="btnShopHud" class="mini-btn">SHOP (B)</button>
       <button id="btnExitHud" class="mini-btn danger">EXIT</button>
     </div>
   </div>
 
-  <!-- অস্ত্র HUD -->
   <div class="hud-wep">
     <div id="hudWep">Pistol</div>
     <div id="hudAmmo" class="ammo">12</div>
   </div>
 
-  <!-- সাইট / অ্যালার্ট -->
   <div id="centerBanner" class="banner"></div>
   <div id="killFeed" class="killfeed"></div>
-
-  <!-- ক্রসহেয়ার ও স্নাইপার স্কোপ -->
   <div id="crosshair">+</div>
   <div id="scopeOverlay" class="scope"></div>
 
-  <!-- পিসি লক ইনস্ট্রাকশন -->
   <div id="clickLock" class="lock-overlay">
     <div>
       <h2>Click Screen to Lock Mouse & Shoot</h2>
@@ -108,7 +95,6 @@
     </div>
   </div>
 
-  <!-- Buy Shop (B) -->
   <div id="shopModal" class="modal">
     <div class="modal-box">
       <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
@@ -119,7 +105,6 @@
     </div>
   </div>
 
-  <!-- রাউন্ড / ম্যাচ স্কোরবোর্ড -->
   <div id="scoreModal" class="modal">
     <div class="modal-box">
       <h3 id="sbTitle" style="text-align:center;color:#facc15;margin-top:0">MATCH OVER</h3>
@@ -128,7 +113,6 @@
     </div>
   </div>
 
-  <!-- মোবাইল টাচ কন্ট্রোল -->
   <div id="mobilePad" class="mobile-pad">
     <div class="stick" id="mStick"><div class="knob"></div></div>
     <div id="lookPad" class="look-pad"></div>
